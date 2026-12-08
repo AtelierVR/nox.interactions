@@ -211,5 +211,27 @@ Shader "Hidden/!Neon/OutlineGlowPost"
             }
             ENDHLSL
         }
+        // ============================================================
+        // PASS 3 : COPIE (scene -> texture temporaire lue par le composite)
+        // ============================================================
+        // Le composite lit la scene et ecrit dedans : il faut une copie. Elle se fait ici plutot que par
+        // le copie interne d'URP, dont le shader n'est pas toujours present dans un build WebGL (la
+        // texture restait noire et seul le glow s'affichait).
+
+        Pass
+        {
+            Name "Copy"
+
+            HLSLPROGRAM
+            #pragma vertex VertFull
+            #pragma fragment FragCopy
+
+            half4 FragCopy(Varyings i) : SV_Target
+            {
+                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
+                return SAMPLE_TEXTURE2D_X(_SourceTex, sampler_LinearClamp, i.uv);
+            }
+            ENDHLSL
+        }
     }
 }
