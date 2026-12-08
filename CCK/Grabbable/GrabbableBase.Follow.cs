@@ -236,7 +236,7 @@ namespace Nox.CCK.Interactions {
 				if (!collider || hit.distance >= stop)
 					continue;
 
-				if ((appliedExcludeMask & (1 << collider.gameObject.layer)) != 0)
+				if ((GrabberLayers & (1 << collider.gameObject.layer)) != 0)
 					continue;
 
 				if (Vector3.Dot(hit.normal, direction) > -0.2f)

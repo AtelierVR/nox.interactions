@@ -155,7 +155,6 @@ namespace Nox.CCK.Interactions {
 
 			bodies.Add(holder);
 			bodySignatures.Add(SignatureOf(holder));
-			RefreshExclusion();
 		}
 
 		private void UnwatchBody(IGrabber grabber) {
@@ -164,60 +163,31 @@ namespace Nox.CCK.Interactions {
 				bodies.RemoveAt(i);
 				bodySignatures.RemoveAt(i);
 			}
-
-			RefreshExclusion();
 		}
 
-		private readonly List<int> cachedExcludeLayers = new();
-
-		private int appliedExcludeMask = -1;
-
 		/// <summary>
-		/// Excludes the layers of the body carrying the object from its own colliders, so the hand can never push what it
-		/// holds. The ignore pairs are lost whenever the hand rebuilds a collider (shape or material), while these layer
-		/// overrides belong to the collider and survive it.
+		/// Layers of the colliders of the grabbers holding this object, left out of the sweep of a pull so the
+		/// object still comes into the hand it is brought to.
 		/// </summary>
-		private void RefreshExclusion() {
-			var mask = 0;
+		private int GrabberLayers {
+			get {
+				var mask = 0;
 
-			for (var i = 0; i < bodies.Count; i++) {
-				var holder = bodies[i];
-				if (holder == null || (holder is Object view && !view)) continue;
+				for (var i = 0; i < bodies.Count; i++) {
+					var holder = bodies[i];
+					if (holder == null || (holder is Object view && !view)) continue;
 
-				var colliders = holder.BodyColliders;
-				if (colliders == null) continue;
+					var colliders = holder.BodyColliders;
+					if (colliders == null) continue;
 
-				for (var j = 0; j < colliders.Count; j++) {
-					var collider = colliders[j];
-					if (collider) mask |= 1 << collider.gameObject.layer;
+					for (var j = 0; j < colliders.Count; j++) {
+						var collider = colliders[j];
+						if (collider) mask |= 1 << collider.gameObject.layer;
+					}
 				}
+
+				return mask;
 			}
-
-			if (mask == appliedExcludeMask)
-				return;
-
-			appliedExcludeMask = mask;
-
-			if (cachedExcludeLayers.Count != grabColliders.Count) {
-				cachedExcludeLayers.Clear();
-
-				for (var i = 0; i < grabColliders.Count; i++) {
-					var own = grabColliders[i];
-					cachedExcludeLayers.Add(own ? own.excludeLayers.value : 0);
-				}
-			}
-
-			for (var i = 0; i < grabColliders.Count; i++) {
-				var own = grabColliders[i];
-				if (!own) continue;
-
-				own.excludeLayers = cachedExcludeLayers[i] | mask;
-			}
-
-			if (mask != 0)
-				return;
-
-			cachedExcludeLayers.Clear();
 		}
 
 		/// <summary>
