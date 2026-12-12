@@ -4,8 +4,7 @@
     "references": [
         "Nox.Interactions",
         "Nox.CCK",
-        "UnityEngine.UI"
-    ],
+        "UnityEngine.UI"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

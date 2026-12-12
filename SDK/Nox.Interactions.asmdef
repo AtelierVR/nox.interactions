@@ -2,8 +2,7 @@
     "name": "Nox.Interactions",
     "rootNamespace": "",
     "references": [
-        "Nox.Entities"
-    ],
+        "Nox.Entities"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
