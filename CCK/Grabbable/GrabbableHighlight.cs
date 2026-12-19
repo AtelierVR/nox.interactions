@@ -158,7 +158,7 @@ namespace Nox.CCK.Interactions {
 
 		/// <summary>Whether a renderer of the object is a source, the copies themselves being skipped.</summary>
 		protected virtual bool IsSource(Renderer source)
-		=> source && source.name != ProxyName;
+		=> source && source.name != ProxyName && !source.GetComponentInParent<GlowExclude>(true);
 
 		/// <summary>Creates the copy of one renderer, and returns it (null when there is nothing to draw).</summary>
 		protected virtual GameObject CreateProxy(Renderer source, Material glow) {
